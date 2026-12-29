@@ -1,10 +1,12 @@
 import { Fragment, useEffect, useState } from 'react';
 import company_logo from '../../Assets/logo1.png';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { useLocation} from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { styled } from '@mui/system';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
+import Grid from '@mui/material/Grid';
+
 import {
   Disclosure,
   DisclosureButton,
@@ -84,7 +86,12 @@ export default function Header() {
     { name: 'Portfolio', href: '/portfolio', current: false },
     { name: 'Contact Us', href: '/contact', current: false },
   ])
-  const [signUpDetails, setSignUpDetails] = useState({ username: "", email: "", password: "", image: null })
+  const [signUpDetails, setSignUpDetails] = useState({
+    username: "",
+    email: "",
+    password: "",
+    image: null,
+  });
   const [loginDetails, setLoginDetails] = useState({ email: "", password: "" })
   const [loginError, setLoginError] = useState("")
   const [activeLogin, setActiveLogin] = useState(false)
@@ -98,11 +105,11 @@ export default function Header() {
   const error = useSelector((state) => state.user.error);
   const user = useSelector((state) => state.user.user);
 
- 
+
 
   useEffect(() => {
     const token = localStorage.getItem('token');
-    
+
     if (signUpStatus === 'succeeded') {
       // alert('Sign-up successful');
       setSignUpButton(false);
@@ -117,7 +124,7 @@ export default function Header() {
 
       window.location.reload();
     }
-    if(token && user){
+    if (token && user) {
       setActiveLogin(true)
     }
     if (error) {
@@ -146,6 +153,7 @@ export default function Header() {
   useEffect(() => {
     const fullURL = `${window.location.origin}${location.pathname}`;
     const pathSegment = fullURL.split('/')[3];
+    console.log("fullURL", fullURL, pathSegment)
     const ActiveNavigation = navigation.map((item) => {
       if (item.href === `/${pathSegment}`) {
         return { name: item.name, href: item.href, current: true };
@@ -196,11 +204,13 @@ export default function Header() {
 
   const handleSignUpChange = (e) => {
     const { name, value, files } = e.target;
+
     setSignUpDetails((prevDetails) => ({
       ...prevDetails,
-      [name]: name === 'image' ? files[0] : value,
+      [name]: name === "image" ? files[0] : value, // Properly update file or text fields
     }));
   };
+
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -212,7 +222,8 @@ export default function Header() {
       if (signUpDetails.image) {
         formData.append('image', signUpDetails.image);
       }
-      dispatch(signUpUser(formData));
+      // dispatch(signUpUser(formData));
+      console.log("signUpDetails", signUpDetails)
     }
   };
 
@@ -229,7 +240,7 @@ export default function Header() {
 
   return (
     <>
-      <Disclosure as="nav" className="bg-orange-50">
+      <Disclosure as="nav" className="bg-orange-50 sticky top-0 z-50">
         {({ open }) => (
           <>
             <div className="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
@@ -277,28 +288,31 @@ export default function Header() {
                 </div>
 
                 <div className="absolute inset-y-0 right-0 flex items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
+                  {/* Notification Button */}
                   <button
                     type="button"
-                    className="relative rounded-full bg-gray-800 p-1 text-gray-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800"
+                    className="relative flex items-center justify-center rounded-full bg-gray-800 p-1 text-gray-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800 h-8 w-8"
                   >
-                    <span className="absolute -inset-1.5" />
                     <span className="sr-only">View notifications</span>
                     <BellIcon className="h-6 w-6" aria-hidden="true" />
                   </button>
 
-                  {/* Profile dropdown */}
+                  {/* Profile Dropdown */}
                   <Menu as="div" className="relative ml-3">
                     <div>
-                      <MenuButton className="relative flex rounded-full bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800">
-                        <span className="absolute -inset-1.5" />
+                      <MenuButton
+                        className="relative flex items-center justify-center rounded-full bg-gray-800 focus:outline-none focus:ring-1 focus:ring-white focus:ring-offset-1 focus:ring-offset-gray-800 h-8 w-8"
+                      >
                         <span className="sr-only">Open user menu</span>
-                        {activeLogin && user.image ?
-                          <div className='h-8 w-8 rounded-full bg-gray-800 text-gray-200 hover:text-white flex justify-center items-center'>
-                            <img src={`http://localhost:4001/${user?.image}`} alt="Profile" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'cover', borderRadius: '50%' }} />
-                          </div> :
-                          <AccountCircleIcon
-                            className="h-8 w-8 rounded-full bg-gray-800 text-gray-200 hover:text-white" />
-                        }
+                        {activeLogin && user?.image ? (
+                          <img
+                            src={`http://localhost:4001/${user?.image}`}
+                            alt="Profile"
+                            className="h-full w-full rounded-full object-cover"
+                          />
+                        ) : (
+                          <AccountCircleIcon style={{ fontSize: '1.9rem' }} className="text-gray-200 hover:text-white" />
+                        )}
                       </MenuButton>
                     </div>
                     <Transition
@@ -311,64 +325,78 @@ export default function Header() {
                       leaveTo="transform opacity-0 scale-95"
                     >
                       <MenuItems className="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                        {activeLogin ? <>
-                          <MenuItem>
-                            {({ focus }) => (
-                              <a
-                                href="#"
-                                className={classNames(focus ? 'bg-gray-100' : '', 'block px-4 py-2 text-sm text-gray-700')}
-                              >
-                                Your Profile
-                              </a>
-                            )}
-                          </MenuItem>
-
+                        {activeLogin ? (
+                          <>
+                            <MenuItem>
+                              {({ focus }) => (
+                                <a
+                                  href="#"
+                                  className={classNames(
+                                    focus ? 'bg-gray-100' : '',
+                                    'block px-4 py-2 text-sm text-gray-700'
+                                  )}
+                                >
+                                  Your Profile
+                                </a>
+                              )}
+                            </MenuItem>
+                            <MenuItem>
+                              {({ active }) => (
+                                <a
+                                  href="#"
+                                  className={classNames(
+                                    active ? 'bg-gray-100' : '',
+                                    'block px-4 py-2 text-sm text-gray-700'
+                                  )}
+                                  onClick={() => {
+                                    setActiveLogin(false);
+                                    handleLogout();
+                                  }}
+                                >
+                                  LogOut
+                                </a>
+                              )}
+                            </MenuItem>
+                          </>
+                        ) : (
                           <MenuItem>
                             {({ active }) => (
                               <a
                                 href="#"
-                                className={classNames(active ? 'bg-gray-100' : '', 'block px-4 py-2 text-sm text-gray-700')}
-                                onClick={() => { setActiveLogin(false); handleLogout() }}
-                              >
-                                LogOut
-                              </a>
-                            )}
-                          </MenuItem>
-                        </>
-                          :
-                          <MenuItem>
-                            {({ active }) => (
-                              <a
-                                href="#"
-                                className={classNames(active ? 'bg-gray-100' : '', 'block px-4 py-2 text-sm text-gray-700')}
+                                className={classNames(
+                                  active ? 'bg-gray-100' : '',
+                                  'block px-4 py-2 text-sm text-gray-700'
+                                )}
                                 onClick={handleOpen}
                               >
                                 Login
                               </a>
                             )}
-                          </MenuItem>}
+                          </MenuItem>
+                        )}
                       </MenuItems>
                     </Transition>
                   </Menu>
                 </div>
+
               </div>
             </div>
 
             <DisclosurePanel className="sm:hidden">
-              <div className="space-y-1 px-2 pb-3 pt-2">
+              <div className="space-y-1 px-2 pt-2 pb-3">
                 {navigation.map((item) => (
-                  <Disclosure.Button
+                  <DisclosureButton
                     key={item.name}
                     as="a"
                     href={item.href}
                     className={classNames(
-                      item.current ? 'bg-gray-900 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white',
+                      item.current ? 'bg-gray-900 text-white' : 'text-slate-950 hover:bg-gray-700 hover:text-white',
                       'block rounded-md px-3 py-2 text-base font-medium'
                     )}
                     aria-current={item.current ? 'page' : undefined}
                   >
                     {item.name}
-                  </Disclosure.Button>
+                  </DisclosureButton>
                 ))}
               </div>
             </DisclosurePanel>
@@ -383,128 +411,264 @@ export default function Header() {
           aria-labelledby="modal-modal-title"
           aria-describedby="modal-modal-description"
         >
-          <Box sx={style}>
-            {signUpButton ?
+          <Box
+            sx={{
+              width: { xs: "90%", sm: "400px" },
+              margin: "auto",
+              padding: 4,
+              bgcolor: "background.paper",
+              borderRadius: 3,
+              boxShadow: 24,
+            }}
+          >
+            {signUpButton ? (
               <Fragment>
-                <Typography variant="h5" sx={{ textAlign: "center" }}>Sign Up</Typography>
-                <TextField
-                  error={Boolean(errors.name)}
-                  required
-                  helperText={errors.name}
-                  id="outlined-required"
-                  label="Name"
-                  type="text"
-                  value={signUpDetails.username}
-                  onChange={(event) => {
-                    setSignUpDetails((prevSignUpDetails) => ({
-                      ...prevSignUpDetails,
-                      username: event.target.value,
-                    }))
+                <Typography
+                  variant="h5"
+                  sx={{
+                    textAlign: "center",
+                    fontWeight: "bold",
+                    mb: 2,
+                    color: "primary.main",
                   }}
-                />
-                <TextField
-                  error={Boolean(errors.email)}
-                  required
-                  helperText={errors.email}
-                  id="outlined-email-input"
-                  label="Email"
-                  type="email"
-                  value={signUpDetails.email}
-                  onChange={(event) => {
-                    setSignUpDetails((prevSignUpDetails) => ({
-                      ...prevSignUpDetails,
-                      email: event.target.value,
-                    }))
+                >
+                  Create Your Account
+                </Typography>
+                <Grid container spacing={2}>
+                  {/* Name Field */}
+                  <Grid item xs={12}>
+                    <TextField
+                      error={Boolean(errors.name)}
+                      required
+                      helperText={errors.name}
+                      fullWidth
+                      label="Name"
+                      type="text"
+                      variant="outlined"
+                      value={signUpDetails.username}
+                      onChange={(event) =>
+                        setSignUpDetails((prevSignUpDetails) => ({
+                          ...prevSignUpDetails,
+                          username: event.target.value,
+                        }))
+                      }
+                    />
+                  </Grid>
+                  {/* Email Field */}
+                  <Grid item xs={12}>
+                    <TextField
+                      error={Boolean(errors.email)}
+                      required
+                      helperText={errors.email}
+                      fullWidth
+                      label="Email"
+                      type="email"
+                      variant="outlined"
+                      value={signUpDetails.email}
+                      onChange={(event) =>
+                        setSignUpDetails((prevSignUpDetails) => ({
+                          ...prevSignUpDetails,
+                          email: event.target.value,
+                        }))
+                      }
+                    />
+                  </Grid>
+                  {/* Password Field */}
+                  <Grid item xs={12}>
+                    <TextField
+                      error={Boolean(errors.password)}
+                      required
+                      helperText={errors.password}
+                      fullWidth
+                      label="Password"
+                      type={showPassword ? "text" : "password"}
+                      variant="outlined"
+                      value={signUpDetails.password}
+                      onChange={(event) =>
+                        setSignUpDetails((prevSignUpDetails) => ({
+                          ...prevSignUpDetails,
+                          password: event.target.value,
+                        }))
+                      }
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              aria-label="toggle password visibility"
+                              onClick={handleClickShowPassword}
+                              onMouseDown={handleMouseDownPassword}
+                            >
+                              {showPassword ? <Visibility /> : <VisibilityOff />}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      }}
+                    />
+                  </Grid>
+                  {/* Image Upload */}
+                  <Grid item xs={12}>
+                    <Button
+                      variant="outlined"
+                      component="label"
+                      fullWidth
+                      sx={{
+                        border: "2px dashed",
+                        padding: 2,
+                        color: "text.secondary",
+                        "&:hover": { borderColor: "primary.main" },
+                      }}
+                    >
+                      {signUpDetails.image ? signUpDetails.image.name : "Upload Profile Picture"}
+                      <input
+                        name="image"
+                        type="file"
+                        hidden
+                        accept="image/*"
+                        onChange={handleSignUpChange} // Handle file input changes
+                      />
+                    </Button>
+
+                  </Grid>
+                  {/* Submit Button */}
+                  <Grid item xs={12}>
+                    <Button
+                      variant="contained"
+                      fullWidth
+                      sx={{
+                        py: 1.5,
+                        bgcolor: "primary.main",
+                        "&:hover": { bgcolor: "primary.dark" },
+                      }}
+                      onClick={handleSubmit}
+                    >
+                      Sign Up
+                    </Button>
+                  </Grid>
+                </Grid>
+                <Typography
+                  sx={{
+                    textAlign: "center",
+                    mt: 2,
+                    fontSize: 14,
                   }}
-                />
-                <TextField
-                  error={Boolean(errors.password)}
-                  helperText={errors.password}
-                  required
-                  label="Password"
-                  id="outlined-password-input"
-                  type={showPassword ? 'text' : 'password'}
-                  value={signUpDetails.password}
-                  onChange={(event) => {
-                    setSignUpDetails((prevSignUpDetails) => ({
-                      ...prevSignUpDetails,
-                      password: event.target.value,
-                    }))
-                  }}
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          aria-label="toggle password visibility"
-                          onClick={handleClickShowPassword}
-                          onMouseDown={handleMouseDownPassword}
-                          edge="end"
-                        >
-                          {showPassword ? <Visibility /> : <VisibilityOff />}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-                <div className='w-full flex justify-center items-center'>
-                  <input type="file" name="image" accept="image/*" onChange={handleSignUpChange} />
-                </div>
-                <br />
-                <Button variant="contained" onClick={handleSubmit}>Sign up</Button>
-                <Typography sx={{ textAlign: "center", paddingTop: 2 }}>Already have an account?<Button sx={{ textTransform: "none" }} onClick={() => setSignUpButton(false)}>Login here</Button></Typography>
+                >
+                  Already have an account?{" "}
+                  <Button
+                    onClick={() => setSignUpButton(false)}
+                    sx={{
+                      textTransform: "none",
+                      color: "primary.main",
+                      fontWeight: "bold",
+                    }}
+                  >
+                    Login here
+                  </Button>
+                </Typography>
               </Fragment>
-              :
+            ) : (
               <Fragment>
-                <Typography variant="h5" sx={{ textAlign: "center" }}>Login</Typography>
-                {loginError && <Typography color="error" sx={{ textAlign: "center" }}>{loginError}</Typography>}
-                <TextField
-                  error={Boolean(loginError)}
-                  required
-                  id="outlined-email-input"
-                  label="Email"
-                  type="email"
-                  value={loginDetails.email}
-                  onChange={(event) => {
-                    setLoginDetails((prevLoginDetails) => ({
-                      ...prevLoginDetails,
-                      email: event.target.value,
-                    }))
+                <Typography
+                  variant="h5"
+                  sx={{
+                    textAlign: "center",
+                    fontWeight: "bold",
+                    mb: 2,
+                    color: "primary.main",
                   }}
-                />
-                <TextField
-                  error={Boolean(loginError)}
-                  required
-                  id="outlined-password-input"
-                  label="Password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={loginDetails.password}
-                  onChange={(event) => {
-                    setLoginDetails((prevLoginDetails) => ({
-                      ...prevLoginDetails,
-                      password: event.target.value,
-                    }))
+                >
+                  Login to Your Account
+                </Typography>
+                <Grid container spacing={2}>
+                  {/* Email Field */}
+                  <Grid item xs={12}>
+                    <TextField
+                      error={Boolean(loginError)}
+                      required
+                      fullWidth
+                      label="Email"
+                      type="email"
+                      variant="outlined"
+                      value={loginDetails.email}
+                      onChange={(event) =>
+                        setLoginDetails((prevLoginDetails) => ({
+                          ...prevLoginDetails,
+                          email: event.target.value,
+                        }))
+                      }
+                    />
+                  </Grid>
+                  {/* Password Field */}
+                  <Grid item xs={12}>
+                    <TextField
+                      error={Boolean(loginError)}
+                      required
+                      fullWidth
+                      label="Password"
+                      type={showPassword ? "text" : "password"}
+                      variant="outlined"
+                      value={loginDetails.password}
+                      onChange={(event) =>
+                        setLoginDetails((prevLoginDetails) => ({
+                          ...prevLoginDetails,
+                          password: event.target.value,
+                        }))
+                      }
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              aria-label="toggle password visibility"
+                              onClick={handleClickShowPassword}
+                              onMouseDown={handleMouseDownPassword}
+                            >
+                              {showPassword ? <Visibility /> : <VisibilityOff />}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      }}
+                    />
+                  </Grid>
+                  {/* Login Button */}
+                  <Grid item xs={12}>
+                    <Button
+                      variant="contained"
+                      fullWidth
+                      sx={{
+                        py: 1.5,
+                        bgcolor: "primary.main",
+                        "&:hover": { bgcolor: "primary.dark" },
+                      }}
+                      onClick={handleLogin}
+                    >
+                      Login
+                    </Button>
+                  </Grid>
+                </Grid>
+                <Typography
+                  sx={{
+                    textAlign: "center",
+                    mt: 2,
+                    fontSize: 14,
                   }}
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          aria-label="toggle password visibility"
-                          onClick={handleClickShowPassword}
-                          onMouseDown={handleMouseDownPassword}
-                          edge="end"
-                        >
-                          {showPassword ? <Visibility /> : <VisibilityOff />}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-                <Button variant="contained" onClick={handleLogin}>Login</Button>
-                <Typography sx={{ textAlign: "center", paddingTop: 2 }}>Don't have an account?<Button sx={{ textTransform: "none" }} onClick={() => setSignUpButton(true)}>Sign Up here</Button></Typography>
-              </Fragment>}
+                >
+                  Don't have an account?{" "}
+                  <Button
+                    onClick={() => setSignUpButton(true)}
+                    sx={{
+                      textTransform: "none",
+                      color: "primary.main",
+                      fontWeight: "bold",
+                    }}
+                  >
+                    Sign Up here
+                  </Button>
+                </Typography>
+              </Fragment>
+            )}
           </Box>
         </CustomModal>
       </ThemeProvider>
+
     </>
   )
 }

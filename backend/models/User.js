@@ -3,8 +3,10 @@ const mongoose = require('mongoose');
 
 // User Schema
 const userSchema = new mongoose.Schema({
-  username: { type: String, required: true },
+  username: { type: String, },
   password: { type: String, required: true },
+  otp: { type: String },
+  isVerified: { type: Boolean, default: false },
   email: { type: String, required: true, unique: true },
   image: { type: String }, // Path to the uploaded image
   mobile: { type: Number }, // Add bio field
